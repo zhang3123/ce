@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office AI 助手</title>
+  <link rel="stylesheet" href="./taskpane.css" />
+  <!-- Office.js: required for Microsoft Word. Ignored by WPS / plain browser. -->
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">AI</span>
+      <span class="title">Office AI 助手</span>
+    </div>
+    <span id="host-badge" class="badge" title="当前运行环境">检测中…</span>
+  </header>
+
+  <!-- Only shown in 网页演示 (demo) mode; acts as the "document". -->
+  <section id="demo-wrap" class="demo-wrap hidden">
+    <label class="field-label">演示文档（选中部分文字后再操作，或不选默认全文）</label>
+    <textarea id="demo-doc" class="demo-doc" spellcheck="false">人工只能正在改变我们的生活方式，他不仅提高了工做效率，而且还能帮组我们更好的做出决策。然而，我们也应该清醒的认识到，技术的发展是一把双刃箭。</textarea>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" id="tab-proofread" data-panel="proofread">校对</button>
+    <button class="tab" id="tab-continue" data-panel="continue">续写</button>
+    <button class="tab" id="tab-settings" data-panel="settings">设置</button>
+  </nav>
+
+  <main>
+    <!-- ===================== 校对 ===================== -->
+    <section class="panel active" id="panel-proofread">
+      <div class="actions">
+        <button class="btn primary" id="pf-selection">校对选中内容</button>
+        <button class="btn" id="pf-whole">校对全文</button>
+      </div>
+      <div id="pf-status" class="status"></div>
+
+      <div id="pf-result" class="result hidden">
+        <div class="result-head">
+          <span id="pf-summary" class="summary"></span>
+          <div class="result-tools">
+            <button class="btn small" id="pf-toggle-diff">隐藏对照</button>
+            <button class="btn small primary" id="pf-apply-all">应用全部</button>
+          </div>
+        </div>
+        <div class="diff-legend">
+          <span><del>删除</del></span>
+          <span><ins>新增</ins></span>
+        </div>
+        <div id="pf-diff" class="diff-box"></div>
+        <div id="pf-list" class="cards"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 续写 ===================== -->
+    <section class="panel" id="panel-continue">
+      <label class="field-label" for="ct-instruction">额外要求（可选）</label>
+      <input id="ct-instruction" class="input" placeholder="例如：再写两段、偏正式、加入一个例子…" />
+      <div class="actions">
+        <button class="btn primary" id="ct-selection">以选中内容续写</button>
+        <button class="btn" id="ct-whole">以全文续写</button>
+      </div>
+      <div id="ct-status" class="status"></div>
+      <div id="ct-result-wrap" class="result hidden">
+        <label class="field-label">续写结果（可编辑后再插入）</label>
+        <textarea id="ct-result" class="textarea" rows="8"></textarea>
+        <div class="actions">
+          <button class="btn primary" id="ct-insert">插入到光标处</button>
+          <button class="btn" id="ct-copy">复制</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 设置 ===================== -->
+    <section class="panel" id="panel-settings">
+      <label class="field-label" for="set-provider">服务商</label>
+      <select id="set-provider" class="input"></select>
+
+      <label class="field-label" for="set-baseurl">API 地址 (Base URL)</label>
+      <input id="set-baseurl" class="input" placeholder="https://api.deepseek.com/v1" />
+
+      <label class="field-label" for="set-apikey">API Key</label>
+      <div class="key-row">
+        <input id="set-apikey" class="input" type="password" placeholder="sk-..." autocomplete="off" />
+        <button class="btn small" id="toggle-key" type="button">显示</button>
+      </div>
+
+      <label class="field-label" for="set-model">模型</label>
+      <input id="set-model" class="input" placeholder="deepseek-chat" />
+
+      <label class="field-label" for="set-temperature">采样温度 (temperature)</label>
+      <input id="set-temperature" class="input" type="number" min="0" max="2" step="0.1" />
+
+      <div class="actions">
+        <button class="btn primary" id="set-save">保存设置</button>
+      </div>
+      <div id="set-status" class="status"></div>
+      <p class="hint">API Key 仅保存在本机浏览器 (localStorage)，只会发送到你配置的模型接口，不会上传到任何第三方服务器。</p>
+    </section>
+  </main>
+
+  <script type="module" src="./taskpane.js"></script>
+</body>
+</html>

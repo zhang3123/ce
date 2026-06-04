@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  WPS 文字 加载项功能区定义（金山 customUI schema）。
+  在功能区新增「AI 助手」选项卡，内含一个按钮，点击打开任务窗格。
+  按钮回调 onShowTaskpane 定义在 main.js 中。
+-->
+<customUI xmlns="http://www.kingsoft.com/2012/office/ribbon" onload="ribbonOnLoad">
+  <ribbon>
+    <tabs>
+      <tab id="aiTab" label="AI 助手">
+        <group id="aiGroup" label="智能助手">
+          <button id="aiTaskpaneBtn"
+                  label="校对 / 续写"
+                  onAction="onShowTaskpane"
+                  getImage="getImage"
+                  size="large" />
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>
