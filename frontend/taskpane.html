@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Office 助手</title>
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Office.js: present only when running inside an Office host. -->
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>AI Office 助手</h1>
+      <span id="mode-badge" class="badge">加载中…</span>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="tools">写作工具</button>
+      <button class="tab" data-tab="chat">对话</button>
+      <button class="tab" data-tab="settings">设置</button>
+    </nav>
+
+    <!-- Writing tools -->
+    <section id="tab-tools" class="tab-panel active">
+      <label class="field-label" for="input-text">原文 / 选区内容</label>
+      <textarea id="input-text" rows="6" placeholder="在 Word/WPS 中会自动读取你选中的文本;独立网页模式下请在此输入。"></textarea>
+      <div class="row">
+        <button class="ghost" id="btn-read-selection">读取选区</button>
+        <span class="hint" id="selection-hint"></span>
+      </div>
+
+      <div class="actions-grid">
+        <button class="action" data-action="polish">润色</button>
+        <button class="action" data-action="rewrite">改写</button>
+        <button class="action" data-action="translate">翻译</button>
+        <button class="action" data-action="summarize">总结</button>
+        <button class="action" data-action="continue">续写</button>
+        <button class="action" data-action="proofread">纠错</button>
+        <button class="action" data-action="excel_formula">Excel 公式</button>
+        <button class="action" data-action="ppt_outline">PPT 大纲</button>
+      </div>
+
+      <div class="row translate-options" id="translate-options" hidden>
+        <label class="field-label" for="target-lang">翻译目标语言</label>
+        <input id="target-lang" type="text" placeholder="留空=自动 中⇄英" />
+      </div>
+
+      <label class="field-label" for="output-text">结果</label>
+      <textarea id="output-text" rows="8" placeholder="结果会显示在这里…"></textarea>
+      <div class="row">
+        <button class="primary" id="btn-insert">插入到文档</button>
+        <button class="ghost" id="btn-replace">替换选区</button>
+        <button class="ghost" id="btn-copy">复制</button>
+      </div>
+    </section>
+
+    <!-- Chat -->
+    <section id="tab-chat" class="tab-panel">
+      <div id="chat-log" class="chat-log"></div>
+      <div class="row">
+        <textarea id="chat-input" rows="2" placeholder="问点什么…"></textarea>
+        <button class="primary" id="btn-send">发送</button>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="tab-settings" class="tab-panel">
+      <p class="hint">
+        模型与密钥在<strong>后端</strong>通过环境变量配置(<code>AI_PROVIDER</code>、
+        <code>AI_API_KEY</code> 等),前端不保存任何密钥。当前后端状态:
+      </p>
+      <pre id="config-box" class="config-box">读取中…</pre>
+      <label class="field-label" for="api-base">后端地址(API Base)</label>
+      <input id="api-base" type="text" placeholder="默认同源,例如 http://localhost:8000" />
+      <p class="hint">支持的模型:OpenAI / DeepSeek / 通义千问 / Kimi(均为 OpenAI 兼容接口),
+        未配置密钥时使用内置 mock 离线演示。</p>
+    </section>
+
+    <div id="toast" class="toast" hidden></div>
+    <script src="taskpane.js"></script>
+  </body>
+</html>
