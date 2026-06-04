@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Office Add-in manifest for the AI Office 助手 task pane.
+
+  Replace https://localhost:8000 with the public HTTPS URL where the backend
+  serves the frontend (Office requires HTTPS for production add-ins).
+  Sideload this manifest in Word to use the add-in.
+-->
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xsi:type="TaskPaneApp">
+  <Id>11111111-2222-3333-4444-555555555555</Id>
+  <Version>0.1.0</Version>
+  <ProviderName>Your Company</ProviderName>
+  <DefaultLocale>zh-CN</DefaultLocale>
+  <DisplayName DefaultValue="AI Office 助手" />
+  <Description DefaultValue="在 Word 中润色、改写、翻译、续写、总结、纠错,并与 AI 对话。" />
+  <IconUrl DefaultValue="https://localhost:8000/assets/icon-32.png" />
+  <HighResolutionIconUrl DefaultValue="https://localhost:8000/assets/icon-64.png" />
+  <SupportUrl DefaultValue="https://localhost:8000/" />
+  <Hosts>
+    <Host Name="Document" />
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://localhost:8000/taskpane.html" />
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+</OfficeApp>
