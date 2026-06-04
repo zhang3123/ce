@@ -18,6 +18,7 @@ const nodeGlobals = {
   process: 'readonly',
   console: 'readonly',
   URL: 'readonly',
+  Buffer: 'readonly',
 };
 
 export default [
@@ -34,7 +35,7 @@ export default [
     },
   },
   {
-    files: ['build.mjs', 'devserver.mjs', 'eslint.config.js'],
+    files: ['build.mjs', 'devserver.mjs', 'eslint.config.js', 'scripts/**/*.mjs'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',

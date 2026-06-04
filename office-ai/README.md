@@ -30,7 +30,13 @@ office-ai/
 │       ├── wps.js          # WPS JSAPI 实现
 │       └── demo.js         # 浏览器演示（textarea）
 ├── word/manifest.xml       # Word 加载项清单（Office.js）
-├── wps/                    # WPS 加载项（ribbon.xml + main.js）
+├── wps/                    # WPS 加载项（ribbon.xml + main.js，在线部署用）
+├── wps-addon/              # WPS 一键安装器源（离线注入，生成 exe）
+│   ├── index.html main.js ribbon.xml js/ images/   # WPS bootstrap
+│   └── ui/                 # 任务窗格 UI（构建时从 public/ 复制）
+├── scripts/
+│   ├── build-wps.mjs       # 生成 WPS 一键安装 exe / bat
+│   └── 7zSD.sfx            # 7-Zip 自解压模块（生成 exe 用）
 ├── build.mjs               # esbuild 打包脚本
 └── devserver.mjs           # 静态文件服务器
 ```
@@ -77,13 +83,46 @@ Office 加载项要求所有资源走 **HTTPS**。
 3. 在 Word 中旁加载（sideload）该清单：插入 → 加载项 → 我的加载项 → 上传我的加载项。
 4. 在「开始」选项卡点击 **AI 校对/续写** 打开任务窗格。
 
-## 在 WPS 文字中加载
+## 在 WPS 文字中加载（一键安装 exe）★ 推荐
 
-1. 将 `public/` 与 `wps/`（`ribbon.xml`、`main.js`）部署到同一基地址下，使 `taskpane.html` 与 `main.js` 同源可访问。
-2. 按所用 WPS 版本的「WPS 加载项 JSSDK」文档注册该加载项（在线加载项 URL 或本地开发加载）。
-3. WPS 功能区将出现「AI 助手」选项卡，点击「校对 / 续写」打开任务窗格。
+WPS 支持**离线加载项**：把加载项文件夹放到 `%APPDATA%\kingsoft\wps\jsaddons\`，
+并在该目录的 `publish.xml` 中登记一条 `<jsplugin/>`，WPS 启动时即自动加载。
+安装器就是把这两步自动化（与官方 `wpsjs build --exe` 同机制）。
 
-> 不同 WPS 版本的加载项装载方式略有差异，`wps/` 下文件已按 JSSDK 约定编写，如回调未触发请对照官方文档调整。
+### 生成安装包
+
+```bash
+cd office-ai
+npm install
+npm run build:wps      # 先打包 Web，再生成安装器到 wps-addon/dist/
+```
+
+产物在 `wps-addon/dist/`：
+
+| 文件 | 说明 |
+| --- | --- |
+| `OfficeAI-安装.exe` | **一键安装**：双击 → 确认 → 自动注入 WPS（7-Zip 自解压，内部运行 `copy.bat`） |
+| `安装_WPS.bat` | 免 exe 安装：与 `OfficeAI_<ver>/` 同级双击运行即可 |
+| `卸载_WPS.bat` | 卸载：删除加载项并从 `publish.xml` 移除登记项 |
+| `OfficeAI_<ver>/` | 加载项文件（bootstrap + 任务窗格 UI） |
+
+### 使用
+
+1. 把 `OfficeAI-安装.exe`（或整个 `wps-addon/dist/` 文件夹）拷到 **Windows** 机器。
+2. 双击 `OfficeAI-安装.exe`，确认安装。
+3. **重启 WPS 文字**，功能区出现「Office AI」选项卡，点击「打开 Office AI」即弹出任务窗格。
+4. 首次使用在「设置」里填好 API Key 即可校对 / 续写。
+5. 卸载：运行安装目录里的 `卸载_WPS.bat`（或 `wps-addon/dist/卸载_WPS.bat`）。
+
+> - 安装/卸载用 PowerShell **合并** `publish.xml`，不会覆盖你已装的其它 WPS 加载项。
+> - 需要 WPS 支持 JSAPI 加载项（专业版 / 政企版；个人版部分版本亦可）。若功能区未出现，确认 `%APPDATA%\kingsoft\wps\jsaddons\publish.xml` 中已含 `OfficeAI` 项，并重启 WPS。
+> - exe 为 7-Zip 自解压包，部分杀软可能拦截；可改用 `安装_WPS.bat`。
+> - `scripts/7zSD.sfx` 为 7-Zip 自解压模块（来自 7-Zip，可自由分发）。
+
+### 在线部署方式（可选）
+
+若你更希望走服务器在线加载项，仍可将 `public/` 与 `wps/`（`ribbon.xml`、`main.js`）
+部署到同一 HTTPS 基地址，再按所用 WPS 版本的 JSSDK 文档注册在线加载项 URL。
 
 ## 工作原理（校对为什么“看得见改了什么”）
 
