@@ -1,7 +1,15 @@
 // Task pane controller: wires the UI to settings, the AI client, the document
 // adapter, and the proofread / continuation features.
 
-import { PROVIDER_PRESETS, loadSettings, saveSettings, presetById } from './config.js';
+import {
+  PROVIDER_PRESETS,
+  presetById,
+  modelsForProvider,
+  loadStore,
+  saveStore,
+  activeSettings,
+  activeProfile,
+} from './config.js';
 import { getAdapter, detectHost } from './adapters/index.js';
 import { proofread } from './proofread.js';
 import { continueWriting } from './continuation.js';
@@ -10,7 +18,8 @@ import { AIError } from './ai-client.js';
 
 const $ = (id) => document.getElementById(id);
 
-let settings = loadSettings();
+let store = loadStore();
+let settings = activeSettings(store);
 let adapter = getAdapter();
 let lastProofread = null; // { original, corrected, corrections, applied:Set }
 
@@ -58,27 +67,97 @@ function initTabs() {
 // Settings
 // ---------------------------------------------------------------------------
 
+// Refresh the model-name datalist for the currently selected provider.
+function renderModelOptions(provider) {
+  const models = modelsForProvider(provider);
+  $('model-list').innerHTML = models
+    .map((m) => `<option value="${escapeHtml(m)}"></option>`)
+    .join('');
+}
+
+// Rebuild the saved-config dropdown and select the active profile.
+function renderProfileSelect() {
+  const sel = $('set-profile');
+  sel.innerHTML = store.profiles
+    .map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`)
+    .join('');
+  sel.value = store.activeId;
+}
+
+// Fill the form fields from the active profile.
+function fillFormFromActive() {
+  const p = activeProfile(store);
+  $('set-name').value = p.name;
+  $('set-provider').value = p.provider;
+  $('set-baseurl').value = p.baseUrl;
+  $('set-apikey').value = p.apiKey;
+  $('set-model').value = p.model;
+  $('set-temperature').value = p.temperature;
+  renderModelOptions(p.provider);
+}
+
 function initSettings() {
-  const sel = $('set-provider');
-  sel.innerHTML = PROVIDER_PRESETS
+  $('set-provider').innerHTML = PROVIDER_PRESETS
     .map((p) => `<option value="${p.id}">${escapeHtml(p.label)}</option>`)
     .join('');
 
-  const apply = () => {
-    sel.value = settings.provider;
-    $('set-baseurl').value = settings.baseUrl;
-    $('set-apikey').value = settings.apiKey;
-    $('set-model').value = settings.model;
-    $('set-temperature').value = settings.temperature;
-  };
-  apply();
+  renderProfileSelect();
+  fillFormFromActive();
 
-  sel.addEventListener('change', () => {
-    const preset = presetById(sel.value);
+  // Switch active profile from the dropdown.
+  $('set-profile').addEventListener('change', () => {
+    store.activeId = $('set-profile').value;
+    store = saveStore(store);
+    settings = activeSettings(store);
+    fillFormFromActive();
+    setStatus($('set-status'), '', '');
+  });
+
+  // Create a new (blank) profile and make it active.
+  $('profile-new').addEventListener('click', () => {
+    const name = `配置 ${store.profiles.length + 1}`;
+    const preset = presetById('deepseek');
+    const id = `cfg-${Math.random().toString(36).slice(2, 9)}`;
+    store.profiles.push({
+      id,
+      name,
+      provider: 'deepseek',
+      baseUrl: preset.baseUrl,
+      apiKey: '',
+      model: preset.model,
+      temperature: 0.2,
+    });
+    store.activeId = id;
+    store = saveStore(store);
+    settings = activeSettings(store);
+    renderProfileSelect();
+    fillFormFromActive();
+    setStatus($('set-status'), '已新建配置，请填写后保存', 'success');
+  });
+
+  // Delete the active profile (keeping at least one).
+  $('profile-delete').addEventListener('click', () => {
+    if (store.profiles.length <= 1) {
+      setStatus($('set-status'), '至少保留一个配置', 'error');
+      return;
+    }
+    store.profiles = store.profiles.filter((p) => p.id !== store.activeId);
+    store.activeId = store.profiles[0].id;
+    store = saveStore(store);
+    settings = activeSettings(store);
+    renderProfileSelect();
+    fillFormFromActive();
+    setStatus($('set-status'), '已删除配置', 'success');
+  });
+
+  // Picking a provider fills its default base URL / model + model suggestions.
+  $('set-provider').addEventListener('change', () => {
+    const preset = presetById($('set-provider').value);
     if (preset && preset.id !== 'custom') {
       $('set-baseurl').value = preset.baseUrl;
       $('set-model').value = preset.model;
     }
+    renderModelOptions($('set-provider').value);
   });
 
   $('toggle-key').addEventListener('click', () => {
@@ -90,13 +169,17 @@ function initSettings() {
 
   $('set-save').addEventListener('click', () => {
     const temp = parseFloat($('set-temperature').value);
-    settings = saveSettings({
-      provider: sel.value,
-      baseUrl: $('set-baseurl').value.trim(),
-      apiKey: $('set-apikey').value.trim(),
-      model: $('set-model').value.trim(),
-      temperature: Number.isFinite(temp) ? temp : 0.2,
-    });
+    const name = $('set-name').value.trim();
+    const p = activeProfile(store);
+    p.name = name || '未命名配置';
+    p.provider = $('set-provider').value;
+    p.baseUrl = $('set-baseurl').value.trim();
+    p.apiKey = $('set-apikey').value.trim();
+    p.model = $('set-model').value.trim();
+    p.temperature = Number.isFinite(temp) ? temp : 0.2;
+    store = saveStore(store);
+    settings = activeSettings(store);
+    renderProfileSelect();
     setStatus($('set-status'), '设置已保存', 'success');
   });
 }

@@ -76,6 +76,16 @@
 
     <!-- ===================== 设置 ===================== -->
     <section class="panel" id="panel-settings">
+      <label class="field-label" for="set-profile">已保存配置</label>
+      <div class="key-row">
+        <select id="set-profile" class="input"></select>
+        <button class="btn small" id="profile-new" type="button">新建</button>
+        <button class="btn small" id="profile-delete" type="button">删除</button>
+      </div>
+
+      <label class="field-label" for="set-name">配置名称</label>
+      <input id="set-name" class="input" placeholder="例如：DeepSeek 工作号" />
+
       <label class="field-label" for="set-provider">服务商</label>
       <select id="set-provider" class="input"></select>
 
@@ -89,7 +99,8 @@
       </div>
 
       <label class="field-label" for="set-model">模型</label>
-      <input id="set-model" class="input" placeholder="deepseek-chat" />
+      <input id="set-model" class="input" list="model-list" placeholder="deepseek-chat" />
+      <datalist id="model-list"></datalist>
 
       <label class="field-label" for="set-temperature">采样温度 (temperature)</label>
       <input id="set-temperature" class="input" type="number" min="0" max="2" step="0.1" />
@@ -98,7 +109,7 @@
         <button class="btn primary" id="set-save">保存设置</button>
       </div>
       <div id="set-status" class="status"></div>
-      <p class="hint">API Key 仅保存在本机浏览器 (localStorage)，只会发送到你配置的模型接口，不会上传到任何第三方服务器。</p>
+      <p class="hint">可保存多套配置并在上方下拉切换；选中即自动回填 URL / Key / 模型。API Key 仅保存在本机浏览器 (localStorage)，只会发送到你配置的模型接口，不会上传到任何第三方服务器。</p>
     </section>
   </main>
 
