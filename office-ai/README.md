@@ -29,13 +29,16 @@ office-ai/
 │       ├── word.js         # Office.js 实现
 │       ├── wps.js          # WPS JSAPI 实现
 │       └── demo.js         # 浏览器演示（textarea）
-├── word/manifest.xml       # Word 加载项清单（Office.js）
+├── word/                   # Word 加载项（Office.js）
+│   ├── manifest.xml        # 加载项清单（SourceLocation 走 HTTPS）
+│   └── dist/               # Word 安装器产物（build:word 生成，未入库）
 ├── wps/                    # WPS 加载项（ribbon.xml + main.js，在线部署用）
 ├── wps-addon/              # WPS 一键安装器源（离线注入，生成 exe）
 │   ├── index.html main.js ribbon.xml js/ images/   # WPS bootstrap
 │   └── ui/                 # 任务窗格 UI（构建时从 public/ 复制）
 ├── scripts/
 │   ├── build-wps.mjs       # 生成 WPS 一键安装 exe / bat
+│   ├── build-word.mjs      # 生成 Word 安装 exe / bat（注册受信任目录）
 │   └── 7zSD.sfx            # 7-Zip 自解压模块（生成 exe 用）
 ├── build.mjs               # esbuild 打包脚本
 └── devserver.mjs           # 静态文件服务器
@@ -74,14 +77,50 @@ npm run lint
 
 在浏览器打开 <http://localhost:3000/taskpane.html> 即进入 **网页演示模式**：页面顶部会出现一个“演示文档”文本框，可直接体验校对/续写而无需安装 Word 或 WPS（先在「设置」填好 API Key）。
 
-## 在 Microsoft Word 中加载
+## 在 Microsoft Word 中加载（一键安装 exe）
 
-Office 加载项要求所有资源走 **HTTPS**。
+与 WPS 不同，微软 Office 强制加载项页面走 **HTTPS**，无法把页面纯离线注入。
+因此 Word 方案 = **HTTPS 托管任务窗格** + **本地一键安装器**（自动注册「受信任目录」），
+装好后在 Word「插入 → 我的加载项 → 共享文件夹」里点一下「添加」即用。
 
-1. 将 `public/` 部署到一个 HTTPS 地址（或本地用受信任证书的 `https://localhost:3000`）。
-2. 编辑 `word/manifest.xml`：把所有 `https://localhost:3000` 替换为你的部署地址；把 `<Id>` 换成你自己的 GUID。
-3. 在 Word 中旁加载（sideload）该清单：插入 → 加载项 → 我的加载项 → 上传我的加载项。
-4. 在「开始」选项卡点击 **AI 校对/续写** 打开任务窗格。
+### 1) 准备一个 HTTPS 托管地址
+
+把 `public/`（含 `taskpane.html`、`assets/`）部署到任意 HTTPS 静态托管即可，例如
+GitHub Pages、Vercel、Netlify、对象存储等。记下访问地址，如 `https://your-host.example.com`。
+> API Key 只存在本机浏览器，托管页面是纯静态前端，不经任何第三方服务器。
+
+### 2) 生成 Word 安装包（把托管地址写进清单）
+
+```bash
+cd office-ai
+npm install
+OFFICE_AI_HOST=https://your-host.example.com npm run build:word
+```
+
+产物在 `word/dist/`：
+
+| 文件 | 说明 |
+| --- | --- |
+| `OfficeAI-Word-安装.exe` | **一键安装**：双击 → 以管理员运行 → 创建本地共享并写入受信任目录注册表 |
+| `安装_Word.bat` | 免 exe 安装脚本（双击运行，会自动请求管理员权限） |
+| `卸载_Word.bat` | 卸载：删除共享、注册表项与本地文件 |
+| `manifest.xml` | 已写入你的 HTTPS 地址的加载项清单 |
+
+> 安装器做了官方「[共享文件夹目录](https://learn.microsoft.com/office/dev/add-ins/testing/create-a-network-shared-folder-catalog-for-task-pane-and-content-add-ins)」旁加载的全部步骤：把 `manifest.xml` 落到
+> `%LOCALAPPDATA%\OfficeAI\wef\`、用 `net share` 发布为 SMB 共享、在注册表
+> `HKCU\...\WEF\TrustedCatalogs\{GUID}` 写入 `Url`(UNC) 与 `Flags=1`。需要管理员权限来创建共享。
+
+### 3) 在 Word 中启用
+
+1. 把 `word/dist/` 拷到 **Windows** 机器，双击 `OfficeAI-Word-安装.exe`（或 `安装_Word.bat`），同意管理员提权。
+2. **完全关闭并重启 Word**。
+3. 插入 → 获取加载项（我的加载项）→ **共享文件夹** → 选择「Office AI 助手」→ **添加**。
+4. 在「开始」选项卡点击 **AI 校对/续写** 打开任务窗格，首次在「设置」填好 API Key。
+5. 卸载：运行 `卸载_Word.bat`。
+
+> - 也可不用安装器，手动旁加载：在「文件 → 选项 → 信任中心 → 信任中心设置 → 受信任的加载项目录」添加共享路径，再到「我的加载项 → 共享文件夹」添加。
+> - Office 仅接受 **网络共享(UNC)** 作为受信任目录，故安装器需创建共享（因此需要管理员）。
+> - 若没有可写 HTTPS 托管，也可临时用本地受信任证书的 `https://localhost:3000`（`npm run dev`）做开发联调。
 
 ## 在 WPS 文字中加载（一键安装 exe）★ 推荐
 

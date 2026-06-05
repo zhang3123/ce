@@ -10,3 +10,7 @@ wps-addon/dist/
 wps-addon/ui/taskpane.html
 wps-addon/ui/taskpane.css
 wps-addon/ui/taskpane.js
+
+# Word 安装器构建产物（由 npm run build:word 生成）
+word/.build/
+word/dist/

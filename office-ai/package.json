@@ -9,6 +9,8 @@
     "dev": "node build.mjs --watch --serve",
     "serve": "node devserver.mjs",
     "build:wps": "node scripts/build-wps.mjs",
+    "build:word": "node scripts/build-word.mjs",
+    "build:installers": "node scripts/build-wps.mjs && node scripts/build-word.mjs",
     "lint": "eslint src build.mjs devserver.mjs scripts"
   },
   "devDependencies": {
