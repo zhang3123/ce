@@ -1,0 +1,6 @@
+{
+  "name": "OfficeAI",
+  "addonType": "wps",
+  "version": "1.0.0",
+  "description": "Office AI 助手 - WPS 文字加载项（校对 / 续写）"
+}

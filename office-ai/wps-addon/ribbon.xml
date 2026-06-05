@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui" onLoad="OnAddinLoad">
+  <ribbon startFromScratch="false">
+    <tabs>
+      <tab id="officeAiTab" label="Office AI">
+        <group id="officeAiGroup" label="Office AI 助手">
+          <button id="btnOpenOfficeAI"
+                  label="打开 Office AI"
+                  onAction="OnAction"
+                  getImage="GetImage"
+                  size="large" />
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

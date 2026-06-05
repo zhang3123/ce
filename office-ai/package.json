@@ -1,0 +1,23 @@
+{
+  "name": "office-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Office AI 助手 — WPS 文字 / Microsoft Word 智能校对与续写加载项",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch --serve",
+    "serve": "node devserver.mjs",
+    "build:wps": "node scripts/build-wps.mjs",
+    "build:word": "node scripts/build-word.mjs",
+    "build:installers": "node scripts/build-wps.mjs && node scripts/build-word.mjs",
+    "lint": "eslint src build.mjs devserver.mjs scripts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.5.0",
+    "7zip-bin": "^5.2.0",
+    "esbuild": "^0.21.5",
+    "eslint": "^9.5.0",
+    "node-7z": "^3.0.0"
+  }
+}
